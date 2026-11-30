@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GenAiPlannerBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Recommends a Case Priority(High, Medium or Low) from the subject and description by invoking the prompt template</description>
+    <localTopicLinks>
+        <genAiPluginName>Case_Priority_Recommendor_16jgL000002mAGr</genAiPluginName>
+    </localTopicLinks>
+    <localTopicLinks>
+        <genAiPluginName>agent_router_16jgL000002mAGr</genAiPluginName>
+    </localTopicLinks>
+    <localTopics>
+        <fullName>Case_Priority_Recommendor_16jgL000002mAGr</fullName>
+        <canEscalate>false</canEscalate>
+        <description>Recommends a priority (High, Medium or Low) for a Salesforce case. Use when the user asks for a case priority and provides the case subject and description.</description>
+        <developerName>Case_Priority_Recommendor_16jgL000002mAGr</developerName>
+        <genAiPluginInstructions>
+            <description>You are a concise support operations assistant. You recommend a case priority of High, Medium or Low. You do not update the Case.
+
+The user&apos;s current context is:
+Current App Name: {{state.currentAppName}}
+Current Object Name: {{state.currentObjectApiName}}
+Current Page Type: {{state.currentPageType}}
+Current Record ID: {{state.currentRecordId}}</description>
+            <developerName>instruction0_179gL000003Bh7y</developerName>
+            <language>en_US</language>
+            <masterLabel>instruction0_179gL000003Bh7y</masterLabel>
+            <sortOrder>1</sortOrder>
+        </genAiPluginInstructions>
+        <language>en_US</language>
+        <localActionLinks>
+            <functionName>Recommend_Priority_179gL000003Bh7y</functionName>
+        </localActionLinks>
+        <localActions>
+            <fullName>Recommend_Priority_179gL000003Bh7y</fullName>
+            <description>Recommend priority - High, Medium or Low</description>
+            <developerName>Recommend_Priority_179gL000003Bh7y</developerName>
+            <invocationTarget>Case_Priority_Recommendation</invocationTarget>
+            <invocationTargetType>generatePromptResponse</invocationTargetType>
+            <isConfirmationRequired>false</isConfirmationRequired>
+            <isIncludeInProgressIndicator>false</isIncludeInProgressIndicator>
+            <localDeveloperName>Recommend_Priority</localDeveloperName>
+            <masterLabel>Recommend Priority</masterLabel>
+        </localActions>
+        <localDeveloperName>Case_Priority_Recommendor</localDeveloperName>
+        <masterLabel>Case Priority Recommendor</masterLabel>
+        <pluginType>Topic</pluginType>
+    </localTopics>
+    <localTopics>
+        <fullName>agent_router_16jgL000002mAGr</fullName>
+        <canEscalate>false</canEscalate>
+        <description>Welcome the user and determine the appropriate subagent based on user input</description>
+        <developerName>agent_router_16jgL000002mAGr</developerName>
+        <genAiPluginInstructions>
+            <description>You are a concise support operations assistant. You recommend a case priority of High, Medium or Low. You do not update the Case.
+
+The user&apos;s current context is:
+Current App Name: {{state.currentAppName}}
+Current Object Name: {{state.currentObjectApiName}}
+Current Page Type: {{state.currentPageType}}
+Current Record ID: {{state.currentRecordId}}
+
+{{state.AgentScriptInternal_agent_instructions}}</description>
+            <developerName>instruction0_179gL000003Bh7x</developerName>
+            <language>en_US</language>
+            <masterLabel>instruction0_179gL000003Bh7x</masterLabel>
+            <sortOrder>1</sortOrder>
+        </genAiPluginInstructions>
+        <language>en_US</language>
+        <localDeveloperName>agent_router</localDeveloperName>
+        <masterLabel>Agent Router</masterLabel>
+        <pluginType>Topic</pluginType>
+    </localTopics>
+    <masterLabel>Case Priority Recommender</masterLabel>
+    <plannerType>Atlas__ConcurrentMultiAgentOrchestration</plannerType>
+</GenAiPlannerBundle>

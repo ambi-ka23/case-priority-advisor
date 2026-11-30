@@ -1,0 +1,125 @@
+system:
+    instructions: |You are a concise support operations assistant. You recommend a case priority of High, Medium or Low. You do not update the Case.
+
+                   The user's current context is:
+                   Current App Name: {!@variables.currentAppName}
+                   Current Object Name: {!@variables.currentObjectApiName}
+                   Current Page Type: {!@variables.currentPageType}
+                   Current Record ID: {!@variables.currentRecordId}
+    messages:
+        welcome: "Hi, I can recommend a Case priority. Share the Case subject, and I will ask for the description next!"
+        error: "Something went wrong. Try again."
+
+config:
+    agent_label: "Case Priority Recommender"
+    agent_template: "EmployeeCopilot__AgentforceEmployeeAgent"
+    developer_name: "Case_Priority_Recommender"
+    agent_type: "AgentforceEmployeeAgent"
+    description: "Recommends a Case Priority(High, Medium or Low) from the subject and description by invoking the prompt template"
+
+model_config:
+    model: "model://sfdc_ai__DefaultGPT41"
+
+language:
+    default_locale: "en_US"
+    additional_locales: "en_GB"
+    all_additional_locales: False
+
+variables:
+    EndUserId: linked string
+        source: @MessagingSession.MessagingEndUserId
+        description: "This variable may also be referred to as MessagingEndUser Id"
+    RoutableId: linked string
+        source: @MessagingSession.Id
+        description: "This variable may also be referred to as MessagingSession Id"
+    ContactId: linked string
+        source: @MessagingEndUser.ContactId
+        description: "This variable may also be referred to as MessagingEndUser ContactId"
+    EndUserLanguage: linked string
+        source: @MessagingSession.EndUserLanguage
+        description: "This variable may also be referred to as MessagingSession EndUserLanguage"
+    ChannelType: linked string
+        source: @MessagingSession.ChannelType
+        description: "This variable may also be referred to as MessagingSession ChannelType"
+    currentAppName: mutable string
+        description: "Salesforce Application Name"
+        visibility: "External"
+    currentObjectApiName: mutable string
+        description: "The API name of the current Salesforce object"
+        visibility: "External"
+    currentPageType: mutable string
+        description: "Page type (record, list, home)"
+        visibility: "External"
+    currentRecordId: mutable string
+        description: "The Salesforce ID of the current record"
+        visibility: "External"
+    VerifiedCustomerId: mutable string
+        description: "This variable may also be referred to as VerifiedCustomerId"
+        visibility: "Internal"
+
+knowledge:
+    rag_feature_config_id: ""
+    citations_url: ""
+    citations_enabled: False
+
+start_agent agent_router:
+    label: "Agent Router"
+    description: "Welcome the user and determine the appropriate subagent based on user input"
+    model_config:
+        model: "model://sfdc_ai__DefaultEinsteinHyperClassifier"
+    reasoning:
+        instructions: ->
+            | Select the best tool to call based on conversation history and user's intent.
+        actions:
+            go_to_Case_Priority_Recommendor: @utils.transition to @subagent.Case_Priority_Recommendor
+
+subagent Case_Priority_Recommendor:
+    label: "Case Priority Recommendor"
+    description: "Recommends a priority (High, Medium or Low) for a Salesforce case. Use when the user asks for a case priority and provides the case subject and description."
+    reasoning:
+        instructions: ->
+            |Recommend the priority for the operator.
+             If the subject is missing, ask only for the subject
+             If the subject is known and the description is missing, you can only ask for the description.
+             When both are known call {!@actions.Recommend_Priority}
+             Tell the operator the recommended priority as High, Medium or Low and restate the subject and description used.
+             If the request is not about priority, say that you only recommend Case priority.
+        actions:
+            Recommend_Priority: @actions.Recommend_Priority
+                with "Input:caseSubject" = ...
+                with "Input:caseDescription" = ...
+                with outputLanguage = ...
+                with isPreviewOnly = ...
+    actions:
+        Recommend_Priority:
+            label: "Recommend Priority"
+            description: "Recommend priority - High, Medium or Low"
+            target: "generatePromptResponse://Case_Priority_Recommendation"
+            inputs:
+                "Input:caseSubject": string
+                    label: "caseSubject"
+                    description: "Subject for the case"
+                    is_required: True
+                "Input:caseDescription": string
+                    label: "caseDescription"
+                    description: "Case description"
+                    is_required: False
+                outputLanguage: string
+                    label: "Output language"
+                    description: "Optional. Specify the response language using the appropriate two-character language code or five-character locale code (for example, en_US, en_GB, es, es_MX)."
+                    is_required: False
+                isPreviewOnly: boolean
+                    label: "Preview Only"
+                    description: "Resolves the prompt template without generating an LLM response."
+                    is_required: False
+            outputs:
+                promptResponse: string
+                    label: "Prompt Response"
+                    description: "The prompt response generated by the action based on the specified prompt and input."
+                    is_displayable: True
+                    filter_from_agent: False
+                generationId: string
+                    label: "Prompt Generation ID"
+                    description: "The unique identifier for the prompt generation associated with this action invocation."
+                    is_displayable: False
+                    filter_from_agent: False
